@@ -160,6 +160,19 @@ public class Main {
         System.out.println("\n=== СПИСОК УСІХ ОБ'ЄКТІВ (Всього: " + phoneList.size() + ") ===");
         for (Phone p : phoneList) {
             System.out.println("➤ " + p);
+
+            if (p instanceof GamingPhone) {
+                System.out.println("   [Це ігровий смартфон]");
+            } else if (p instanceof RuggedPhone) {
+                System.out.println("   [Це захищений кнопковий телефон]");
+            } else if (p instanceof SmartPhone) {
+                System.out.println("   [Це смартфон]");
+            } else if (p instanceof KeypadPhone) {
+                System.out.println("   [Це кнопковий телефон]");
+            } else {
+                System.out.println("   [Це звичайний телефон]");
+            }
         }
     }
+
 }
