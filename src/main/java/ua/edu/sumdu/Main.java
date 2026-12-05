@@ -12,115 +12,142 @@ public class Main {
         boolean running = true;
 
         while (running) {
-            System.out.println("\n=== МЕНЮ ===");
-            System.out.println("1. Додати звичайний Phone");
-            System.out.println("2. Додати SmartPhone");
-            System.out.println("3. Додати KeypadPhone");
-            System.out.println("4. Показати всі телефони (поліморфізм)");
-            System.out.println("0. Вихід");
+            System.out.println("\n=== ГОЛОВНЕ МЕНЮ ===");
+            System.out.println("1. Створити новий об'єкт");
+            System.out.println("2. Вивести інформацію про всі об'єкти");
+            System.out.println("0. Завершити роботу");
             System.out.print("Ваш вибір: ");
 
-            String choiceStr = scanner.nextLine();
-            int choice;
+            String choiceStr = scanner.nextLine().trim();
 
-            try {
-                choice = Integer.parseInt(choiceStr);
-            } catch (NumberFormatException e) {
-                System.out.println("Будь ласка, введіть число!");
-                continue;
-            }
-
-            switch (choice) {
-                case 1:
-                    addPhone();
+            switch (choiceStr) {
+                case "1":
+                    createObjectMenu();
                     break;
-                case 2:
-                    addSmartPhone();
-                    break;
-                case 3:
-                    addKeypadPhone();
-                    break;
-                case 4:
+                case "2":
                     showAllPhones();
                     break;
-                case 0:
+                case "0":
                     running = false;
                     break;
                 default:
                     System.out.println("Невірний вибір. Спробуйте ще раз.");
             }
         }
-
         System.out.println("Програма завершена.");
     }
 
+    private static void createObjectMenu() {
+        boolean back = false;
+
+        while (!back) {
+            System.out.println("\n--- Виберіть тип об'єкта ---");
+            System.out.println("1. Звичайний Phone");
+            System.out.println("2. SmartPhone");
+            System.out.println("3. KeypadPhone");
+            System.out.println("4. GamingPhone (ігровий)");
+            System.out.println("5. RuggedPhone (захищений)");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Ваш вибір: ");
+
+            String typeChoice = scanner.nextLine().trim();
+
+            switch (typeChoice) {
+                case "1": addPhone(); back = true; break;
+                case "2": addSmartPhone(); back = true; break;
+                case "3": addKeypadPhone(); back = true; break;
+                case "4": addGamingPhone(); back = true; break;
+                case "5": addRuggedPhone(); back = true; break;
+                case "0": back = true; break;
+                default: System.out.println("Невірний вибір. Спробуйте ще раз.");
+            }
+        }
+    }
+
+
     private static void addPhone() {
         try {
-            System.out.print("Бренд: ");
-            String brand = scanner.nextLine();
-            System.out.print("Модель: ");
-            String model = scanner.nextLine();
-            System.out.print("Ціна: ");
-            double price = Double.parseDouble(scanner.nextLine());
-            System.out.print("Рік випуску: ");
-            int year = Integer.parseInt(scanner.nextLine());
-            System.out.print("Пам'ять (ГБ): ");
-            int storage = Integer.parseInt(scanner.nextLine());
+            System.out.print("Бренд: "); String brand = scanner.nextLine().trim();
+            System.out.print("Модель: "); String model = scanner.nextLine().trim();
+            System.out.print("Ціна: "); double price = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Рік випуску: "); int year = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Пам'ять (ГБ): "); int storage = Integer.parseInt(scanner.nextLine().trim());
 
             phoneList.add(new Phone(brand, model, price, year, storage));
             System.out.println("Phone успішно додано!");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Помилка введення! Спробуйте ще раз.");
         }
     }
 
     private static void addSmartPhone() {
         try {
-            System.out.print("Бренд: ");
-            String brand = scanner.nextLine();
-            System.out.print("Модель: ");
-            String model = scanner.nextLine();
-            System.out.print("Ціна: ");
-            double price = Double.parseDouble(scanner.nextLine());
-            System.out.print("Рік випуску: ");
-            int year = Integer.parseInt(scanner.nextLine());
-            System.out.print("Пам'ять (ГБ): ");
-            int storage = Integer.parseInt(scanner.nextLine());
-
-            System.out.print("Операційна система: ");
-            String os = scanner.nextLine();
-            System.out.print("Діагональ екрану (дюйми): ");
-            double screenSize = Double.parseDouble(scanner.nextLine());
+            System.out.print("Бренд: "); String brand = scanner.nextLine().trim();
+            System.out.print("Модель: "); String model = scanner.nextLine().trim();
+            System.out.print("Ціна: "); double price = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Рік випуску: "); int year = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Пам'ять (ГБ): "); int storage = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Операційна система: "); String os = scanner.nextLine().trim();
+            System.out.print("Діагональ екрану: "); double screenSize = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
 
             phoneList.add(new SmartPhone(brand, model, price, year, storage, os, screenSize));
             System.out.println("SmartPhone успішно додано!");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Помилка введення! Спробуйте ще раз.");
         }
     }
 
     private static void addKeypadPhone() {
         try {
-            System.out.print("Бренд: ");
-            String brand = scanner.nextLine();
-            System.out.print("Модель: ");
-            String model = scanner.nextLine();
-            System.out.print("Ціна: ");
-            double price = Double.parseDouble(scanner.nextLine());
-            System.out.print("Рік випуску: ");
-            int year = Integer.parseInt(scanner.nextLine());
-            System.out.print("Пам'ять (ГБ): ");
-            int storage = Integer.parseInt(scanner.nextLine());
-
-            System.out.print("Є фізичні кнопки? (true/false): ");
-            boolean hasButtons = Boolean.parseBoolean(scanner.nextLine());
-            System.out.print("Тип екрану: ");
-            String screenType = scanner.nextLine();
+            System.out.print("Бренд: "); String brand = scanner.nextLine().trim();
+            System.out.print("Модель: "); String model = scanner.nextLine().trim();
+            System.out.print("Ціна: "); double price = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Рік випуску: "); int year = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Пам'ять (ГБ): "); int storage = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Є фізичні кнопки? (true/false): "); boolean hasButtons = Boolean.parseBoolean(scanner.nextLine().trim());
+            System.out.print("Тип екрану: "); String screenType = scanner.nextLine().trim();
 
             phoneList.add(new KeypadPhone(brand, model, price, year, storage, hasButtons, screenType));
             System.out.println("KeypadPhone успішно додано!");
-        } catch (IllegalArgumentException e) {
-            System.out.println("Помилка: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Помилка введення! Спробуйте ще раз.");
+        }
+    }
+
+    private static void addGamingPhone() {
+        try {
+            System.out.print("Бренд: "); String brand = scanner.nextLine().trim();
+            System.out.print("Модель: "); String model = scanner.nextLine().trim();
+            System.out.print("Ціна: "); double price = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Рік випуску: "); int year = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Пам'ять (ГБ): "); int storage = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Операційна система: "); String os = scanner.nextLine().trim();
+            System.out.print("Діагональ екрану: "); double screenSize = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Є тригери? (true/false): "); boolean hasTriggers = Boolean.parseBoolean(scanner.nextLine().trim());
+
+            phoneList.add(new GamingPhone(brand, model, price, year, storage, os, screenSize, hasTriggers));
+            System.out.println("GamingPhone успішно додано!");
+        } catch (Exception e) {
+            System.out.println("Помилка введення! Спробуйте ще раз.");
+        }
+    }
+
+    private static void addRuggedPhone() {
+        try {
+            System.out.print("Бренд: "); String brand = scanner.nextLine().trim();
+            System.out.print("Модель: "); String model = scanner.nextLine().trim();
+            System.out.print("Ціна: "); double price = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+            System.out.print("Рік випуску: "); int year = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Пам'ять (ГБ): "); int storage = Integer.parseInt(scanner.nextLine().trim());
+            System.out.print("Є фізичні кнопки? (true/false): "); boolean hasButtons = Boolean.parseBoolean(scanner.nextLine().trim());
+            System.out.print("Тип екрану: "); String screenType = scanner.nextLine().trim();
+            System.out.print("Стандарт захисту (напр. IP68): "); String ipRating = scanner.nextLine().trim();
+            System.out.print("Удароміцність (метри): "); double dropResistance = Double.parseDouble(scanner.nextLine().trim().replace(',', '.'));
+
+            phoneList.add(new RuggedPhone(brand, model, price, year, storage, hasButtons, screenType, ipRating, dropResistance));
+            System.out.println("RuggedPhone успішно додано!");
+        } catch (Exception e) {
+            System.out.println("Помилка введення! Спробуйте ще раз.");
         }
     }
 
@@ -130,17 +157,9 @@ public class Main {
             return;
         }
 
-        System.out.println("\n=== СПИСОК УСІХ ТЕЛЕФОНІВ (Всього: " + phoneList.size() + ") ===");
+        System.out.println("\n=== СПИСОК УСІХ ОБ'ЄКТІВ (Всього: " + phoneList.size() + ") ===");
         for (Phone p : phoneList) {
-
             System.out.println("➤ " + p);
-
-            if (p instanceof SmartPhone) {
-                System.out.println("   [Це розумний телефон]");
-            } else if (p instanceof KeypadPhone) {
-                System.out.println("   [Це кнопковий телефон]");
-            } else {
-                System.out.println("   [Це звичайний базовий телефон]");
-            }
         }
     }
+}
