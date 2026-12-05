@@ -10,7 +10,7 @@ public class Main {
 
     public static void main(String[] args) {
         boolean running = true;
-
+        FileManager.loadPhones(phoneList);
         while (running) {
             System.out.println("\n=== ГОЛОВНЕ МЕНЮ ===");
             System.out.println("1. Створити новий об'єкт");
@@ -34,6 +34,7 @@ public class Main {
                     System.out.println("Невірний вибір. Спробуйте ще раз.");
             }
         }
+        FileManager.savePhones(phoneList);
         System.out.println("Програма завершена.");
     }
 

@@ -1,0 +1,2 @@
+Phone;samsung;a23;8000.0;2021;64
+SmartPhone;Apple;Iphone 15 pro;39000.0;2023;128;IOS;6.0
