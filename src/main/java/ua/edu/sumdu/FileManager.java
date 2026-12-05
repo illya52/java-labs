@@ -56,7 +56,7 @@ public class FileManager {
             int count = 0;
             while ((line = reader.readLine()) != null) {
                 String[] parts = line.split(";");
-                if (parts.length < 6) continue; // Пропускаємо некоректні рядки
+                if (parts.length < 6) continue;
 
                 try {
                     String type = parts[0];
@@ -66,10 +66,10 @@ public class FileManager {
                     int year = Integer.parseInt(parts[4]);
                     int storage = Integer.parseInt(parts[5]);
 
-                    if (type.equals("GamingPhone") && parts.length == 9) { // Тепер 9 частин, бо прибрали вентилятори
+                    if (type.equals("GamingPhone") && parts.length == 9) {
                         phones.add(new GamingPhone(brand, model, price, year, storage,
                                 parts[6], Double.parseDouble(parts[7]),
-                                Boolean.parseBoolean(parts[8]))); // Передаємо тільки тригери
+                                Boolean.parseBoolean(parts[8])));
                     } else if (type.equals("RuggedPhone") && parts.length == 10) {
                         phones.add(new RuggedPhone(brand, model, price, year, storage,
                                 Boolean.parseBoolean(parts[6]), parts[7],
@@ -83,15 +83,15 @@ public class FileManager {
                     } else if (type.equals("Phone") && parts.length == 6) {
                         phones.add(new Phone(brand, model, price, year, storage));
                     } else {
-                        System.out.println("⚠️ Пропущено некоректний рядок: " + line);
+                        System.out.println("Пропущено некоректний рядок: " + line);
                         continue;
                     }
                     count++;
                 } catch (Exception e) {
-                    System.out.println("⚠️ Помилка в рядку: " + line + " (" + e.getMessage() + ")");
+                    System.out.println("Помилка в рядку: " + line + " (" + e.getMessage() + ")");
                 }
             }
-            System.out.println("Завантажено об'єктів з файлу: " + count);
+            System.out.println("Успішно завантажено об'єктів з файлу: " + count);
         } catch (IOException e) {
             System.out.println("Помилка читання файлу: " + e.getMessage());
         }
