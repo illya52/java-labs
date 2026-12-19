@@ -1,7 +1,7 @@
 package ua.edu.sumdu;
 
 
-public class Phone {
+public abstract class Phone implements Comparable<Phone> {
     private String brand;
     private String model;
     private double price;
@@ -81,5 +81,9 @@ public class Phone {
         result = 31 * result + year;
         result = 31 * result + storage;
         return result;
+    }
+    @Override
+    public int compareTo(Phone other) {
+        return this.model.compareToIgnoreCase(other.model);
     }
 }

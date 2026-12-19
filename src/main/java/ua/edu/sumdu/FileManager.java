@@ -81,7 +81,7 @@ public class FileManager {
                         phones.add(new KeypadPhone(brand, model, price, year, storage,
                                 Boolean.parseBoolean(parts[6]), parts[7]));
                     } else if (type.equals("Phone") && parts.length == 6) {
-                        phones.add(new Phone(brand, model, price, year, storage));
+                        Phone p = new ClassicPhone(brand, model, price, year, storage);
                     } else {
                         System.out.println("Пропущено некоректний рядок: " + line);
                         continue;
