@@ -142,7 +142,6 @@ public class Main {
         store.printSearchResult(found);
     }
 
-
     private static void searchByUuid() {
         System.out.print("Введіть UUID: ");
         String input = scanner.nextLine().trim();
@@ -153,7 +152,6 @@ public class Main {
             System.out.println("Знайдено: " + found);
         }
     }
-
 
     private static void showSortedPhones() {
         boolean inSort = true;
@@ -249,6 +247,7 @@ public class Main {
         }
     }
 
+    // ==================== МОДИФІКАЦІЯ (ЛР17 + ЛР18) ====================
 
     private static void modifyPhone() {
         ArrayList<Phone> list = store.getPhones();
@@ -291,46 +290,50 @@ public class Main {
 
         Phone newPhone = copyPhone(existing);
 
-        switch (fieldChoice) {
-            case 1:
-                System.out.print("Новий бренд: ");
-                newPhone.setBrand(scanner.nextLine().trim());
-                break;
-            case 2:
-                System.out.print("Нова модель: ");
-                newPhone.setModel(scanner.nextLine().trim());
-                break;
-            case 3:
-                System.out.print("Нова ціна: ");
-                double price = scanner.nextDouble();
-                scanner.nextLine();
-                newPhone.setPrice(price);
-                break;
-            case 4:
-                System.out.print("Новий рік: ");
-                int year = scanner.nextInt();
-                scanner.nextLine();
-                newPhone.setYear(year);
-                break;
-            case 5:
-                System.out.print("Нова пам'ять (ГБ): ");
-                int storage = scanner.nextInt();
-                scanner.nextLine();
-                newPhone.setStorage(storage);
-                break;
-            default:
-                System.out.println("Невірний вибір.");
-                return;
-        }
+        try {
+            switch (fieldChoice) {
+                case 1:
+                    System.out.print("Новий бренд: ");
+                    newPhone.setBrand(scanner.nextLine().trim());
+                    break;
+                case 2:
+                    System.out.print("Нова модель: ");
+                    newPhone.setModel(scanner.nextLine().trim());
+                    break;
+                case 3:
+                    System.out.print("Нова ціна: ");
+                    double price = scanner.nextDouble();
+                    scanner.nextLine();
+                    newPhone.setPrice(price);
+                    break;
+                case 4:
+                    System.out.print("Новий рік: ");
+                    int year = scanner.nextInt();
+                    scanner.nextLine();
+                    newPhone.setYear(year);
+                    break;
+                case 5:
+                    System.out.print("Нова пам'ять (ГБ): ");
+                    int storage = scanner.nextInt();
+                    scanner.nextLine();
+                    newPhone.setStorage(storage);
+                    break;
+                default:
+                    System.out.println("Невірний вибір.");
+                    return;
+            }
 
-        boolean updated = store.update(existing, newPhone);
-        if (updated) {
+            store.update(existing, newPhone);
             System.out.println("Телефон оновлено.");
-        } else {
-            System.out.println("Помилка: телефон не знайдено.");
+
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
 
+    // ==================== ВИДАЛЕННЯ (ЛР17 + ЛР18) ====================
 
     private static void deletePhone() {
         ArrayList<Phone> list = store.getPhones();
@@ -364,14 +367,15 @@ public class Main {
             return;
         }
 
-        boolean deleted = store.delete(existing);
-        if (deleted) {
+        try {
+            store.delete(existing);
             System.out.println("Телефон видалено.");
-        } else {
-            System.out.println("Помилка: телефон не знайдено.");
+        } catch (ObjectNotFoundException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка: " + e.getMessage());
         }
     }
-
 
     private static Phone copyPhone(Phone p) {
         if (p instanceof SmartPhone) {
@@ -385,6 +389,7 @@ public class Main {
         }
     }
 
+    // ==================== ДОДАВАННЯ ====================
 
     private static void addPhone() {
         System.out.print("Бренд: ");
@@ -404,8 +409,12 @@ public class Main {
         int quantity = scanner.nextInt();
         scanner.nextLine();
 
-        Phone p = new ClassicPhone(brand, model, price, year, storage);
-        store.addNewPhone(p, quantity);
+        try {
+            Phone p = new ClassicPhone(brand, model, price, year, storage);
+            store.addNewPhone(p, quantity);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
     }
 
     private static void addSmartPhone() {
@@ -431,8 +440,12 @@ public class Main {
         int quantity = scanner.nextInt();
         scanner.nextLine();
 
-        SmartPhone sp = new SmartPhone(brand, model, price, year, storage, os, screenSize);
-        store.addNewPhone(sp, quantity);
+        try {
+            SmartPhone sp = new SmartPhone(brand, model, price, year, storage, os, screenSize);
+            store.addNewPhone(sp, quantity);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
     }
 
     private static void addKeypadPhone() {
@@ -458,10 +471,15 @@ public class Main {
         int quantity = scanner.nextInt();
         scanner.nextLine();
 
-        KeypadPhone kp = new KeypadPhone(brand, model, price, year, storage, buttons, screenType);
-        store.addNewPhone(kp, quantity);
+        try {
+            KeypadPhone kp = new KeypadPhone(brand, model, price, year, storage, buttons, screenType);
+            store.addNewPhone(kp, quantity);
+        } catch (InvalidFieldValueException e) {
+            System.out.println("Помилка: " + e.getMessage());
+        }
     }
 
+    // ==================== ЗАВАНТАЖЕННЯ З ФАЙЛУ ====================
 
     private static void loadFromFile(String fileName) {
         int added = 0;
@@ -531,6 +549,8 @@ public class Main {
                     }
                 } catch (NumberFormatException e) {
                     System.out.println("Рядок " + lineNumber + ": помилка числа — " + e.getMessage());
+                } catch (InvalidFieldValueException e) {
+                    System.out.println("Рядок " + lineNumber + ": помилка значення — " + e.getMessage());
                 }
             }
             System.out.println("Завантажено з файлу: " + added + " записів.");

@@ -44,12 +44,10 @@ public class Store {
 
     public void addNewPhone(Phone ph, int quantity) {
         if (ph == null) {
-            System.out.println("Помилка: телефон не може бути null.");
-            return;
+            throw new InvalidFieldValueException("Телефон не може бути null.");
         }
         if (quantity <= 0) {
-            System.out.println("Помилка: кількість має бути більшою за 0.");
-            return;
+            throw new InvalidFieldValueException("Кількість має бути більшою за 0.");
         }
 
         int existingIndex = findPhoneIndex(ph);
@@ -124,14 +122,15 @@ public class Store {
         return null;
     }
 
+    // ==================== UPDATE / DELETE (ЛР17 + ЛР18) ====================
 
     public boolean update(Phone existingObject, Phone newObject) {
         if (existingObject == null || newObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкт не може бути null.");
         }
         int idx = findPhoneIndex(existingObject);
         if (idx < 0) {
-            return false;
+            throw new ObjectNotFoundException("Телефон для оновлення не знайдено.");
         }
         phones.set(idx, newObject);
         return true;
@@ -139,11 +138,11 @@ public class Store {
 
     public boolean delete(Phone existingObject) {
         if (existingObject == null) {
-            return false;
+            throw new InvalidFieldValueException("Об'єкт не може бути null.");
         }
         int idx = findPhoneIndex(existingObject);
         if (idx < 0) {
-            return false;
+            throw new ObjectNotFoundException("Телефон для видалення не знайдено.");
         }
         phones.remove(idx);
         quantities.remove(idx);
