@@ -5,6 +5,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.Scanner;
 
 public class Main {
@@ -131,20 +132,107 @@ public class Main {
 
 
     private static void showSortedPhones() {
-        ArrayList<Phone> list = store.getPhones();
+        boolean inSort = true;
 
+        while (inSort) {
+            System.out.println("\n--- ПІДМЕНЮ СОРТУВАННЯ ---");
+            System.out.println("1. Сортувати за моделлю (A-Z)");
+            System.out.println("2. Сортувати за ціною (зростання)");
+            System.out.println("3. Сортувати за брендом (A-Z), потім за моделлю");
+            System.out.println("0. Повернутися в головне меню");
+            System.out.print("Ваш вибір: ");
+
+            int sortChoice = readInt();
+
+            switch (sortChoice) {
+                case 1:
+                    sortByModel();
+                    break;
+                case 2:
+                    sortByPrice();
+                    break;
+                case 3:
+                    sortByBrandThenModel();
+                    break;
+                case 0:
+                    inSort = false;
+                    break;
+                default:
+                    System.out.println("Невірний вибір.");
+            }
+        }
+    }
+
+    private static void sortByModel() {
+        ArrayList<Phone> list = store.getPhones();
         if (list.isEmpty()) {
             System.out.println("Список порожній — немає що сортувати.");
             return;
         }
 
         ArrayList<Phone> sorted = new ArrayList<>(list);
-        Collections.sort(sorted);
 
-        System.out.println("\n=== ВІДСОРТОВАНІ ТЕЛЕФОНИ (за моделлю) ===");
+        Comparator<Phone> comparator = new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                return o1.getModel().compareToIgnoreCase(o2.getModel());
+            }
+        };
+
+        Collections.sort(sorted, comparator);
+        printSortedResult(sorted);
+    }
+
+    private static void sortByPrice() {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Список порожній — немає що сортувати.");
+            return;
+        }
+
+        ArrayList<Phone> sorted = new ArrayList<>(list);
+
+        Comparator<Phone> comparator = new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                return Double.compare(o1.getPrice(), o2.getPrice());
+            }
+        };
+
+        Collections.sort(sorted, comparator);
+        printSortedResult(sorted);
+    }
+
+    private static void sortByBrandThenModel() {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Список порожній — немає що сортувати.");
+            return;
+        }
+
+        ArrayList<Phone> sorted = new ArrayList<>(list);
+
+        Comparator<Phone> comparator = new Comparator<Phone>() {
+            @Override
+            public int compare(Phone o1, Phone o2) {
+                int brandCmp = o1.getBrand().compareToIgnoreCase(o2.getBrand());
+                if (brandCmp != 0) {
+                    return brandCmp;
+                }
+                return o1.getModel().compareToIgnoreCase(o2.getModel());
+            }
+        };
+
+        Collections.sort(sorted, comparator);
+        printSortedResult(sorted);
+    }
+
+    private static void printSortedResult(ArrayList<Phone> sorted) {
+        ArrayList<Phone> original = store.getPhones();
+        System.out.println("\n=== ВІДСОРТОВАНІ ТЕЛЕФОНИ ===");
         for (int i = 0; i < sorted.size(); i++) {
             Phone p = sorted.get(i);
-            int idx = list.indexOf(p);
+            int idx = original.indexOf(p);
             int qty = (idx >= 0) ? store.getQuantities().get(idx) : 0;
             System.out.println((i + 1) + ". " + p + " | кількість: " + qty);
         }
