@@ -61,5 +61,25 @@ public class Phone {
                 ", storage=" + storage +
                 '}';
     }
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        Phone phone = (Phone) o;
+        return Double.compare(phone.price, price) == 0
+                && year == phone.year
+                && storage == phone.storage
+                && brand.equals(phone.brand)
+                && model.equals(phone.model);
+    }
 
+    @Override
+    public int hashCode() {
+        int result = brand.hashCode();
+        result = 31 * result + model.hashCode();
+        result = 31 * result + Double.hashCode(price);
+        result = 31 * result + year;
+        result = 31 * result + storage;
+        return result;
+    }
 }

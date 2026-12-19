@@ -1,11 +1,14 @@
 package ua.edu.sumdu;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
 public class Main {
 
-    private static ArrayList<Phone> phoneList = new ArrayList<>();
+    private static Store store = new Store("ТехноСвіт", "м. Суми, вул. Харківська, 1");
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
@@ -18,6 +21,7 @@ public class Main {
             System.out.println("3. Додати SmartPhone");
             System.out.println("4. Додати KeypadPhone");
             System.out.println("5. Показати всі телефони");
+            System.out.println("6. Завантажити з файлу input.txt");
             System.out.println("0. Вихід");
             System.out.print("Ваш вибір: ");
 
@@ -38,7 +42,10 @@ public class Main {
                     addKeypadPhone();
                     break;
                 case 5:
-                    showAllPhones();
+                    store.showAllPhones();
+                    break;
+                case 6:
+                    loadFromFile("input.txt");
                     break;
                 case 0:
                     running = false;
@@ -87,15 +94,8 @@ public class Main {
     private static void searchByBrand() {
         System.out.print("Введіть бренд: ");
         String brand = scanner.nextLine().trim();
-
-        ArrayList<Phone> found = new ArrayList<>();
-        for (int i = 0; i < phoneList.size(); i++) {
-            Phone p = phoneList.get(i);
-            if (p.getBrand().equalsIgnoreCase(brand)) {
-                found.add(p);
-            }
-        }
-        printSearchResult(found);
+        ArrayList<Phone> found = store.searchByBrand(brand);
+        store.printSearchResult(found);
     }
 
     private static void searchByPriceRange() {
@@ -105,42 +105,16 @@ public class Main {
         System.out.print("Максимальна ціна: ");
         double max = scanner.nextDouble();
         scanner.nextLine();
-
-        ArrayList<Phone> found = new ArrayList<>();
-        for (int i = 0; i < phoneList.size(); i++) {
-            Phone p = phoneList.get(i);
-            if (p.getPrice() >= min && p.getPrice() <= max) {
-                found.add(p);
-            }
-        }
-        printSearchResult(found);
+        ArrayList<Phone> found = store.searchByPriceRange(min, max);
+        store.printSearchResult(found);
     }
 
     private static void searchByModelContains() {
         System.out.print("Введіть частину моделі: ");
-        String part = scanner.nextLine().trim().toLowerCase();
-
-        ArrayList<Phone> found = new ArrayList<>();
-        for (int i = 0; i < phoneList.size(); i++) {
-            Phone p = phoneList.get(i);
-            if (p.getModel().toLowerCase().contains(part)) {
-                found.add(p);
-            }
-        }
-        printSearchResult(found);
+        String part = scanner.nextLine().trim();
+        ArrayList<Phone> found = store.searchByModelContains(part);
+        store.printSearchResult(found);
     }
-
-    private static void printSearchResult(ArrayList<Phone> found) {
-        if (found.isEmpty()) {
-            System.out.println("Жоден об'єкт не відповідає умовам пошуку.");
-            return;
-        }
-        System.out.println("Знайдено об'єктів: " + found.size());
-        for (int i = 0; i < found.size(); i++) {
-            System.out.println((i + 1) + ". " + found.get(i));
-        }
-    }
-
 
     private static void addPhone() {
         System.out.print("Бренд: ");
@@ -156,9 +130,12 @@ public class Main {
         System.out.print("Пам'ять (ГБ): ");
         int storage = scanner.nextInt();
         scanner.nextLine();
+        System.out.print("Кількість: ");
+        int quantity = scanner.nextInt();
+        scanner.nextLine();
 
-        phoneList.add(new Phone(brand, model, price, year, storage));
-        System.out.println("Phone додано. У списку: " + phoneList.size());
+        Phone p = new Phone(brand, model, price, year, storage);
+        store.addNewPhone(p, quantity);
     }
 
     private static void addSmartPhone() {
@@ -180,9 +157,12 @@ public class Main {
         System.out.print("Розмір екрану (дюйми): ");
         double screenSize = scanner.nextDouble();
         scanner.nextLine();
+        System.out.print("Кількість: ");
+        int quantity = scanner.nextInt();
+        scanner.nextLine();
 
-        phoneList.add(new SmartPhone(brand, model, price, year, storage, os, screenSize));
-        System.out.println("SmartPhone додано. У списку: " + phoneList.size());
+        SmartPhone sp = new SmartPhone(brand, model, price, year, storage, os, screenSize);
+        store.addNewPhone(sp, quantity);
     }
 
     private static void addKeypadPhone() {
@@ -204,19 +184,93 @@ public class Main {
         scanner.nextLine();
         System.out.print("Тип екрану: ");
         String screenType = scanner.nextLine();
+        System.out.print("Кількість: ");
+        int quantity = scanner.nextInt();
+        scanner.nextLine();
 
-        phoneList.add(new KeypadPhone(brand, model, price, year, storage, buttons, screenType));
-        System.out.println("KeypadPhone додано. У списку: " + phoneList.size());
+        KeypadPhone kp = new KeypadPhone(brand, model, price, year, storage, buttons, screenType);
+        store.addNewPhone(kp, quantity);
     }
 
-    private static void showAllPhones() {
-        if (phoneList.isEmpty()) {
-            System.out.println("Список порожній.");
-            return;
-        }
-        System.out.println("\n=== УСІ ТЕЛЕФОНИ (всього: " + phoneList.size() + ") ===");
-        for (int i = 0; i < phoneList.size(); i++) {
-            System.out.println((i + 1) + ". " + phoneList.get(i));
+    // ==================== ЗАВАНТАЖЕННЯ З ФАЙЛУ ====================
+
+    private static void loadFromFile(String fileName) {
+        int added = 0;
+        try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
+            String line;
+            int lineNumber = 0;
+            while ((line = br.readLine()) != null) {
+                lineNumber++;
+                line = line.trim();
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+                String[] parts = line.split(";");
+                if (parts.length < 2) {
+                    System.out.println("Рядок " + lineNumber + ": невірний формат.");
+                    continue;
+                }
+                String type = parts[0].trim();
+                // Приводимо тип до верхнього регістру для порівняння
+                String typeUpper = type.toUpperCase();
+
+                try {
+                    if (typeUpper.equals("PHONE")) {
+                        // PHONE;brand;model;price;year;storage[;quantity]
+                        if (parts.length < 6) {
+                            System.out.println("Рядок " + lineNumber + ": очікується мінімум 6 полів для PHONE.");
+                            continue;
+                        }
+                        String brand = parts[1].trim();
+                        String model = parts[2].trim();
+                        double price = Double.parseDouble(parts[3].trim());
+                        int year = Integer.parseInt(parts[4].trim());
+                        int storage = Integer.parseInt(parts[5].trim());
+                        int quantity = (parts.length >= 7) ? Integer.parseInt(parts[6].trim()) : 1;
+                        store.addNewPhone(new Phone(brand, model, price, year, storage), quantity);
+                        added++;
+                    } else if (typeUpper.equals("SMARTPHONE")) {
+                        // SMARTPHONE;brand;model;price;year;storage;os;screenSize[;quantity]
+                        if (parts.length < 8) {
+                            System.out.println("Рядок " + lineNumber + ": очікується мінімум 8 полів для SMARTPHONE.");
+                            continue;
+                        }
+                        String brand = parts[1].trim();
+                        String model = parts[2].trim();
+                        double price = Double.parseDouble(parts[3].trim());
+                        int year = Integer.parseInt(parts[4].trim());
+                        int storage = Integer.parseInt(parts[5].trim());
+                        String os = parts[6].trim();
+                        double screenSize = Double.parseDouble(parts[7].trim());
+                        int quantity = (parts.length >= 9) ? Integer.parseInt(parts[8].trim()) : 1;
+                        store.addNewPhone(new SmartPhone(brand, model, price, year, storage, os, screenSize), quantity);
+                        added++;
+                    } else if (typeUpper.equals("KEYPADPHONE")) {
+                        // KEYPADPHONE;brand;model;price;year;storage;hasButtons;screenType[;quantity]
+                        if (parts.length < 8) {
+                            System.out.println("Рядок " + lineNumber + ": очікується мінімум 8 полів для KEYPADPHONE.");
+                            continue;
+                        }
+                        String brand = parts[1].trim();
+                        String model = parts[2].trim();
+                        double price = Double.parseDouble(parts[3].trim());
+                        int year = Integer.parseInt(parts[4].trim());
+                        int storage = Integer.parseInt(parts[5].trim());
+                        boolean buttons = Boolean.parseBoolean(parts[6].trim());
+                        String screenType = parts[7].trim();
+                        int quantity = (parts.length >= 9) ? Integer.parseInt(parts[8].trim()) : 1;
+                        store.addNewPhone(new KeypadPhone(brand, model, price, year, storage, buttons, screenType), quantity);
+                        added++;
+                    } else {
+                        System.out.println("Рядок " + lineNumber + ": невідомий тип " + type);
+                    }
+                } catch (NumberFormatException e) {
+                    System.out.println("Рядок " + lineNumber + ": помилка числа — " + e.getMessage());
+                }
+            }
+            System.out.println("Завантажено з файлу: " + added + " записів.");
+        } catch (IOException e) {
+            System.out.println("Помилка читання файлу: " + e.getMessage());
         }
     }
 }
