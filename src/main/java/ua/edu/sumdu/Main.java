@@ -19,12 +19,14 @@ public class Main {
         while (running) {
             System.out.println("\n=== ГОЛОВНЕ МЕНЮ ===");
             System.out.println("1. Пошук об'єкта");
-            System.out.println("2. Додати звичайний Phone");
-            System.out.println("3. Додати SmartPhone");
-            System.out.println("4. Додати KeypadPhone");
-            System.out.println("5. Показати всі телефони");
-            System.out.println("6. Завантажити з файлу input.txt");
-            System.out.println("7. Вивести відсортовану інформацію про всі телефони");
+            System.out.println("2. Показати всі телефони");
+            System.out.println("3. Модифікувати телефон");
+            System.out.println("4. Видалити телефон");
+            System.out.println("5. Додати звичайний Phone");
+            System.out.println("6. Додати SmartPhone");
+            System.out.println("7. Додати KeypadPhone");
+            System.out.println("8. Завантажити з файлу input.txt");
+            System.out.println("9. Вивести відсортовану інформацію про всі телефони");
             System.out.println("0. Вихід");
             System.out.print("Ваш вибір: ");
 
@@ -35,21 +37,27 @@ public class Main {
                     searchMenu();
                     break;
                 case 2:
-                    addPhone();
-                    break;
-                case 3:
-                    addSmartPhone();
-                    break;
-                case 4:
-                    addKeypadPhone();
-                    break;
-                case 5:
                     store.showAllPhones();
                     break;
+                case 3:
+                    modifyPhone();
+                    break;
+                case 4:
+                    deletePhone();
+                    break;
+                case 5:
+                    addPhone();
+                    break;
                 case 6:
-                    loadFromFile("input.txt");
+                    addSmartPhone();
                     break;
                 case 7:
+                    addKeypadPhone();
+                    break;
+                case 8:
+                    loadFromFile("input.txt");
+                    break;
+                case 9:
                     showSortedPhones();
                     break;
                 case 0:
@@ -72,8 +80,6 @@ public class Main {
         scanner.nextLine();
         return value;
     }
-
-    // ==================== ПІДМЕНЮ ПОШУКУ ====================
 
     private static void searchMenu() {
         boolean inSearch = true;
@@ -136,7 +142,6 @@ public class Main {
         store.printSearchResult(found);
     }
 
-    // ==================== ПОШУК ЗА UUID (ЛР16) ====================
 
     private static void searchByUuid() {
         System.out.print("Введіть UUID: ");
@@ -149,7 +154,6 @@ public class Main {
         }
     }
 
-    // ==================== СОРТУВАННЯ (ЛР15 — лямбда-вирази) ====================
 
     private static void showSortedPhones() {
         boolean inSort = true;
@@ -245,7 +249,142 @@ public class Main {
         }
     }
 
-    // ==================== ДОДАВАННЯ ====================
+
+    private static void modifyPhone() {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Колекція порожня — немає що модифікувати.");
+            return;
+        }
+
+        System.out.println("\n=== СПИСОК ТЕЛЕФОНІВ ===");
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println((i + 1) + ". " + list.get(i) + " | кількість: " + store.getQuantities().get(i));
+        }
+
+        System.out.print("Введіть номер телефону для модифікації (0 — скасувати): ");
+        int index = readInt();
+        if (index == 0) {
+            System.out.println("Скасовано.");
+            return;
+        }
+        if (index < 1 || index > list.size()) {
+            System.out.println("Невірний номер.");
+            return;
+        }
+
+        Phone existing = list.get(index - 1);
+
+        System.out.println("Оберіть поле для зміни:");
+        System.out.println("1. Бренд");
+        System.out.println("2. Модель");
+        System.out.println("3. Ціна");
+        System.out.println("4. Рік");
+        System.out.println("5. Пам'ять");
+        System.out.println("0. Скасувати");
+        System.out.print("Ваш вибір: ");
+        int fieldChoice = readInt();
+        if (fieldChoice == 0) {
+            System.out.println("Скасовано.");
+            return;
+        }
+
+        Phone newPhone = copyPhone(existing);
+
+        switch (fieldChoice) {
+            case 1:
+                System.out.print("Новий бренд: ");
+                newPhone.setBrand(scanner.nextLine().trim());
+                break;
+            case 2:
+                System.out.print("Нова модель: ");
+                newPhone.setModel(scanner.nextLine().trim());
+                break;
+            case 3:
+                System.out.print("Нова ціна: ");
+                double price = scanner.nextDouble();
+                scanner.nextLine();
+                newPhone.setPrice(price);
+                break;
+            case 4:
+                System.out.print("Новий рік: ");
+                int year = scanner.nextInt();
+                scanner.nextLine();
+                newPhone.setYear(year);
+                break;
+            case 5:
+                System.out.print("Нова пам'ять (ГБ): ");
+                int storage = scanner.nextInt();
+                scanner.nextLine();
+                newPhone.setStorage(storage);
+                break;
+            default:
+                System.out.println("Невірний вибір.");
+                return;
+        }
+
+        boolean updated = store.update(existing, newPhone);
+        if (updated) {
+            System.out.println("Телефон оновлено.");
+        } else {
+            System.out.println("Помилка: телефон не знайдено.");
+        }
+    }
+
+
+    private static void deletePhone() {
+        ArrayList<Phone> list = store.getPhones();
+        if (list.isEmpty()) {
+            System.out.println("Колекція порожня — немає що видаляти.");
+            return;
+        }
+
+        System.out.println("\n=== СПИСОК ТЕЛЕФОНІВ ===");
+        for (int i = 0; i < list.size(); i++) {
+            System.out.println((i + 1) + ". " + list.get(i) + " | кількість: " + store.getQuantities().get(i));
+        }
+
+        System.out.print("Введіть номер телефону для видалення (0 — скасувати): ");
+        int index = readInt();
+        if (index == 0) {
+            System.out.println("Скасовано.");
+            return;
+        }
+        if (index < 1 || index > list.size()) {
+            System.out.println("Невірний номер.");
+            return;
+        }
+
+        Phone existing = list.get(index - 1);
+
+        System.out.print("Підтвердити видалення? (так/ні): ");
+        String confirm = scanner.nextLine().trim();
+        if (!confirm.equalsIgnoreCase("так")) {
+            System.out.println("Скасовано.");
+            return;
+        }
+
+        boolean deleted = store.delete(existing);
+        if (deleted) {
+            System.out.println("Телефон видалено.");
+        } else {
+            System.out.println("Помилка: телефон не знайдено.");
+        }
+    }
+
+
+    private static Phone copyPhone(Phone p) {
+        if (p instanceof SmartPhone) {
+            SmartPhone sp = (SmartPhone) p;
+            return new SmartPhone(sp.getBrand(), sp.getModel(), sp.getPrice(), sp.getYear(), sp.getStorage(), sp.getOs(), sp.getScreenSize());
+        } else if (p instanceof KeypadPhone) {
+            KeypadPhone kp = (KeypadPhone) p;
+            return new KeypadPhone(kp.getBrand(), kp.getModel(), kp.getPrice(), kp.getYear(), kp.getStorage(), kp.isHasPhysicalButtons(), kp.getScreenType());
+        } else {
+            return new ClassicPhone(p.getBrand(), p.getModel(), p.getPrice(), p.getYear(), p.getStorage());
+        }
+    }
+
 
     private static void addPhone() {
         System.out.print("Бренд: ");
@@ -323,7 +462,6 @@ public class Main {
         store.addNewPhone(kp, quantity);
     }
 
-    // ==================== ЗАВАНТАЖЕННЯ З ФАЙЛУ ====================
 
     private static void loadFromFile(String fileName) {
         int added = 0;

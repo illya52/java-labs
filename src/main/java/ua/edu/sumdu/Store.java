@@ -64,7 +64,6 @@ public class Store {
         }
     }
 
-    // Пошук індексу телефону в колекції через equals
     private int findPhoneIndex(Phone ph) {
         for (int i = 0; i < phones.size(); i++) {
             if (phones.get(i).equals(ph)) {
@@ -107,7 +106,6 @@ public class Store {
         return found;
     }
 
-
     public Phone findByUuid(String uuidString) {
         UUID target;
         try {
@@ -124,6 +122,32 @@ public class Store {
             }
         }
         return null;
+    }
+
+
+    public boolean update(Phone existingObject, Phone newObject) {
+        if (existingObject == null || newObject == null) {
+            return false;
+        }
+        int idx = findPhoneIndex(existingObject);
+        if (idx < 0) {
+            return false;
+        }
+        phones.set(idx, newObject);
+        return true;
+    }
+
+    public boolean delete(Phone existingObject) {
+        if (existingObject == null) {
+            return false;
+        }
+        int idx = findPhoneIndex(existingObject);
+        if (idx < 0) {
+            return false;
+        }
+        phones.remove(idx);
+        quantities.remove(idx);
+        return true;
     }
 
     public void showAllPhones() {
