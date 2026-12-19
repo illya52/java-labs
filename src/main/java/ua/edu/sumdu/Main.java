@@ -7,13 +7,22 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Scanner;
+import java.sql.SQLException;
 
 public class Main {
 
+    private static DatabaseManager databaseManager;
     private static Store store = new Store("ТехноСвіт", "м. Суми, вул. Харківська, 1");
     private static Scanner scanner = new Scanner(System.in);
 
     public static void main(String[] args) {
+        if (args.length < 1) {
+            System.out.println("Помилка: вкажіть шлях до db.properties як аргумент.");
+            System.out.println("Приклад: java Main db.properties");
+            return;
+        }
+        databaseManager = new DatabaseManager(args[0]);
+
         boolean running = true;
 
         while (running) {
@@ -259,6 +268,9 @@ public class Main {
 
         Phone p = new ClassicPhone(brand, model, price, year, storage);
         store.addNewPhone(p, quantity);
+        if (databaseManager != null) {
+            databaseManager.insertPhone(p, quantity);
+        }
     }
 
     private static void addSmartPhone() {
@@ -286,6 +298,9 @@ public class Main {
 
         SmartPhone sp = new SmartPhone(brand, model, price, year, storage, os, screenSize);
         store.addNewPhone(sp, quantity);
+        if (databaseManager != null) {
+            databaseManager.insertPhone(sp, quantity);
+        }
     }
 
     private static void addKeypadPhone() {
@@ -313,6 +328,7 @@ public class Main {
 
         KeypadPhone kp = new KeypadPhone(brand, model, price, year, storage, buttons, screenType);
         store.addNewPhone(kp, quantity);
+
     }
 
     private static void loadFromFile(String fileName) {
