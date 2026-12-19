@@ -1,6 +1,7 @@
 package ua.edu.sumdu;
 
 import java.util.ArrayList;
+import java.util.UUID;
 
 public class Store {
 
@@ -104,6 +105,25 @@ public class Store {
             }
         }
         return found;
+    }
+
+
+    public Phone findByUuid(String uuidString) {
+        UUID target;
+        try {
+            target = UUID.fromString(uuidString.trim());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Некоректний формат UUID: " + uuidString);
+            return null;
+        }
+
+        for (int i = 0; i < phones.size(); i++) {
+            Phone p = phones.get(i);
+            if (p.getUuid().equals(target)) {
+                return p;
+            }
+        }
+        return null;
     }
 
     public void showAllPhones() {

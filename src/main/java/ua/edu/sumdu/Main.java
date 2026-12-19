@@ -73,6 +73,8 @@ public class Main {
         return value;
     }
 
+    // ==================== ПІДМЕНЮ ПОШУКУ ====================
+
     private static void searchMenu() {
         boolean inSearch = true;
 
@@ -81,6 +83,7 @@ public class Main {
             System.out.println("1. Пошук за брендом (точний збіг)");
             System.out.println("2. Пошук за діапазоном ціни");
             System.out.println("3. Пошук за моделлю (частковий збіг)");
+            System.out.println("4. Пошук за UUID");
             System.out.println("0. Повернутися до головного меню");
             System.out.print("Ваш вибір: ");
 
@@ -95,6 +98,9 @@ public class Main {
                     break;
                 case 3:
                     searchByModelContains();
+                    break;
+                case 4:
+                    searchByUuid();
                     break;
                 case 0:
                     inSearch = false;
@@ -130,6 +136,20 @@ public class Main {
         store.printSearchResult(found);
     }
 
+    // ==================== ПОШУК ЗА UUID (ЛР16) ====================
+
+    private static void searchByUuid() {
+        System.out.print("Введіть UUID: ");
+        String input = scanner.nextLine().trim();
+        Phone found = store.findByUuid(input);
+        if (found == null) {
+            System.out.println("Об'єкт з таким UUID не знайдено (або некоректний формат).");
+        } else {
+            System.out.println("Знайдено: " + found);
+        }
+    }
+
+    // ==================== СОРТУВАННЯ (ЛР15 — лямбда-вирази) ====================
 
     private static void showSortedPhones() {
         boolean inSort = true;
@@ -225,6 +245,8 @@ public class Main {
         }
     }
 
+    // ==================== ДОДАВАННЯ ====================
+
     private static void addPhone() {
         System.out.print("Бренд: ");
         String brand = scanner.nextLine();
@@ -301,6 +323,7 @@ public class Main {
         store.addNewPhone(kp, quantity);
     }
 
+    // ==================== ЗАВАНТАЖЕННЯ З ФАЙЛУ ====================
 
     private static void loadFromFile(String fileName) {
         int added = 0;
